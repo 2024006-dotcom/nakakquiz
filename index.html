@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나락 퀴즈쇼 - 인물 판별</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Serif KR', serif;
+      background-color: #F4EFE6;
+      color: #2C2E33;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .giwa-header {
+      width: 100%;
+      background-color: #2C2E33;
+      color: #F4EFE6;
+      text-align: center;
+      padding: 16px 10px 0;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .giwa-header h1 {
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+    .giwa-pattern {
+      width: 100%;
+      height: 28px;
+      background: #F4EFE6;
+      display: block;
+    }
+    .container {
+      width: 100%;
+      max-width: 520px;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    .card {
+      background: #FFFDF9;
+      border: 2px solid #2C2E33;
+      border-radius: 6px;
+      padding: 22px 20px;
+      box-shadow: 0 6px 18px rgba(44, 46, 51, 0.12);
+    }
+    .title-logo {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      margin: 8px auto 18px;
+      display: block;
+    }
+    .start-desc {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      margin-bottom: 22px;
+      color: #3E3A34;
+    }
+    .img-box {
+      width: 100%;
+      height: 320px;
+      background: #EAE4D7;
+      border: 1px solid #C5B9A5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 18px;
+      position: relative;
+    }
+    .img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      filter: grayscale(100%) contrast(1.05);
+    }
+    .fallback {
+      padding: 20px;
+      color: #4A443B;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    button {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 14px 10px;
+      border: 2px solid #2C2E33;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-start {
+      background-color: #2C2E33;
+      color: #F4EFE6;
+      width: 100%;
+      font-size: 1.25rem;
+      padding: 16px;
+    }
+    .btn-indep {
+      background-color: #2A4D69;
+      color: #FFF;
+    }
+    .btn-pro {
+      background-color: #B23A2E;
+      color: #FFF;
+    }
+    .btn-home {
+      background-color: #2C2E33;
+      color: #F4EFE6;
+      width: 100%;
+      margin-top: 14px;
+    }
+    .result-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 4px;
+      background: #F4EFE6;
+      border: 1px solid #C5B9A5;
+      display: none;
+    }
+    .result-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: 4px;
+    }
+    .correct-text { color: #2A4D69; }
+    .wrong-text { color: #B23A2E; }
+    .person-info {
+      font-size: 0.95rem;
+      color: #333;
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+
+    /* 이름 입력 & 명단 스타일 */
+    .name-input-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed #B5A995;
+    }
+    .name-input-box p {
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: #2A4D69;
+      font-weight: 600;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .input-row input {
+      flex: 1;
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1rem;
+      padding: 10px;
+      border: 2px solid #2C2E33;
+      border-radius: 4px;
+      background: #FFF;
+    }
+    .btn-save {
+      background-color: #2A4D69;
+      color: #FFF;
+      padding: 10px 16px;
+      font-size: 1rem;
+    }
+    .hall-of-fame {
+      margin-top: 20px;
+      text-align: left;
+      background: #FFFDF9;
+      border: 2px solid #2C2E33;
+      border-radius: 6px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(44, 46, 51, 0.08);
+    }
+    .hall-of-fame h3 {
+      font-size: 1.05rem;
+      border-bottom: 1px solid #C5B9A5;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-clear {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border: 1px solid #999;
+      background: transparent;
+      color: #666;
+      font-weight: 400;
+    }
+    .name-list {
+      list-style: none;
+      max-height: 160px;
+      overflow-y: auto;
+      font-size: 0.95rem;
+    }
+    .name-list li {
+      padding: 6px 4px;
+      border-bottom: 1px dashed #E0D8C8;
+      display: flex;
+      justify-content: space-between;
+    }
+    .name-list li:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <header class="giwa-header">
+    <h1>인물 판별 퀴즈</h1>
+    <svg class="giwa-pattern" viewBox="0 0 120 28" preserveAspectRatio="none">
+      <path d="M0,0 L120,0 L120,10 Q110,28 100,10 Q90,28 80,10 Q70,28 60,10 Q50,28 40,10 Q30,28 20,10 Q10,28 0,10 Z" fill="#2C2E33"/>
+    </svg>
+  </header>
+
+  <div class="container">
+    <!-- 처음 시작 화면 -->
+    <div id="startScreen" class="card">
+      <img src="title.png" alt="나락 퀴즈쇼" class="title-logo" onerror="this.outerHTML='<h2 style=\'font-size:2rem;color:#B23A2E;margin:16px 0;\'>나락 퀴즈쇼</h2>'">
+      <p class="start-desc">
+        사진만 보고 <strong>독립운동가</strong>인지<br><strong>친일파</strong>인지 맞춰보세요.
+      </p>
+      <button class="btn-start" onclick="startQuiz()">퀴즈 시작</button>
+    </div>
+
+    <!-- 퀴즈 화면 -->
+    <div id="quizScreen" class="card hidden">
+      <div class="img-box" id="imgBox"></div>
+
+      <div class="btn-group" id="choiceBtns">
+        <button class="btn-indep" onclick="checkAnswer('indep')">독립운동가</button>
+        <button class="btn-pro" onclick="checkAnswer('pro')">친일파</button>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <div id="resultTitle" class="result-title"></div>
+        <div id="personInfo" class="person-info"></div>
+
+        <!-- 맞췄을 때만 나오는 이름 입력칸 -->
+        <div id="nameInputBox" class="name-input-box hidden">
+          <p>애국자 인증! 이름을 남겨주세요</p>
+          <div class="input-row">
+            <input type="text" id="playerName" placeholder="이름 입력" maxlength="12" onkeypress="if(event.key==='Enter') saveName()">
+            <button class="btn-save" onclick="saveName()">등록</button>
+          </div>
+        </div>
+
+        <button class="btn-home" onclick="goHome()">처음 화면으로</button>
+      </div>
+    </div>
+
+    <!-- 이름 기록 명단 (항상 표시) -->
+    <div class="hall-of-fame">
+      <h3>
+        <span>애국자 방명록</span>
+        <button class="btn-clear" onclick="clearNames()">초기화</button>
+      </h3>
+      <ul id="nameList" class="name-list"></ul>
+    </div>
+  </div>
+
+  <script>
+    const people = [
+      // 독립운동가 12명
+      { name: "이시영", type: "indep", desc: "신흥무관학교 설립, 대한민국 초대 부통령.", hint: "대한제국 관료 출신, 만주 망명 후 무장투쟁 지원", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Lee_Si-yeong_in_1948.jpg/440px-Lee_Si-yeong_in_1948.jpg" },
+      { name: "조소앙", type: "indep", desc: "삼균주의 제창, 대한민국 임시정부 외무부장.", hint: "임시정부 핵심 이론가, 광복군 창설 기여", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Jo_So-ang.jpg/440px-Jo_So-ang.jpg" },
+      { name: "이동녕", type: "indep", desc: "대한민국 임시정부 임시의정원 초대 의장 및 주석.", hint: "임시정부를 끝까지 지킨 원로 지도자", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Yi_Dong-nyeong.jpg/440px-Yi_Dong-nyeong.jpg" },
+      { name: "박은식", type: "indep", desc: "임시정부 제2대 대통령, 『한국통사』 저술.", hint: "국혼(國魂)을 강조한 역사학자 출신", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Park_Eun-sik.jpg/440px-Park_Eun-sik.jpg" },
+      { name: "신채호", type: "indep", desc: "민족사학자, 의열단 「조선혁명선언」 작성.", hint: "언론인 출신, 만주·중국에서 항일 운동", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Shin_Chae-ho.jpg/440px-Shin_Chae-ho.jpg" },
+      { name: "이상룡", type: "indep", desc: "임시정부 초대 국무령, 경학사·신흥무관학교 조직.", hint: "경북 안동 출신, 전 재산을 처분해 만주로 이주", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Yi_Sang-ryong.jpg/440px-Yi_Sang-ryong.jpg" },
+      { name: "김원봉", type: "indep", desc: "의열단 단장, 조선의용대 창설, 광복군 부사령관.", hint: "일제가 거액의 현상금을 걸었던 항일 투사", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Kim_Won-bong.jpg/440px-Kim_Won-bong.jpg" },
+      { name: "김규식", type: "indep", desc: "파리강화회의 대표, 임시정부 부주석.", hint: "영어에 능통한 외교관 출신, 좌우합작 주도", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Kim_Kyu-sik_in_1947.jpg/440px-Kim_Kyu-sik_in_1947.jpg" },
+      { name: "지청천", type: "indep", desc: "한국광복군 총사령관, 서로군정서 교관.", hint: "일본 육군사관학교 출신이나 독립군으로 투신", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Ji_Cheong-cheon.jpg/440px-Ji_Cheong-cheon.jpg" },
+      { name: "박열", type: "indep", desc: "무정부주의 항일운동가, 일왕 암살 계획 모의.", hint: "일본 도쿄에서 흑도회·불령사 조직", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Pak_Yol.jpg/440px-Pak_Yol.jpg" },
+      { name: "여운형", type: "indep", desc: "신한청년당 조직, 조선건국동맹 결성.", hint: "중국 상하이에서 독립운동, 해방 후 건국준비위원회", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Lyuh_Woon-hyung.jpg/440px-Lyuh_Woon-hyung.jpg" },
+      { name: "신규식", type: "indep", desc: "동제사 조직, 임시정부 법무총장.", hint: "중국 혁명파와 교류하며 임시정부 수립 지원", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Sin_Gyu-sik.jpg/440px-Sin_Gyu-sik.jpg" },
+
+      // 친일파 12명
+      { name: "박제순", type: "pro", desc: "을사오적 중 한 명, 대한제국 외부대신.", hint: "구한말 고위 관료 출신, 조약 체결 서명", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Pak_Che-sun.jpg/440px-Pak_Che-sun.jpg" },
+      { name: "이지용", type: "pro", desc: "을사오적 중 한 명, 한일의정서 조인.", hint: "왕실 종친 출신의 구한말 대신", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Yi_Chi-yong.jpg/440px-Yi_Chi-yong.jpg" },
+      { name: "권중현", type: "pro", desc: "을사오적 중 한 명, 대한제국 농상공부대신.", hint: "일제로부터 자작 작위를 받음", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Kwon_Chung-hyon.jpg/440px-Kwon_Chung-hyon.jpg" },
+      { name: "송병준", type: "pro", desc: "일진회 지도자, 정미칠적 중 한 명.", hint: "합방 청원서를 제출하며 한일병합 주도", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Song_Byung-jun.jpg/440px-Song_Byung-jun.jpg" },
+      { name: "박중양", type: "pro", desc: "친일 관료, 중추원 부의장, 일본 귀족원 의원.", hint: "일제강점기 여러 도의 지사를 지냄", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Pak_Chung-yang.jpg/440px-Pak_Chung-yang.jpg" },
+      { name: "민영휘", type: "pro", desc: "일제로부터 자작 작위를 받은 거대 친일 부호.", hint: "구한말 세도가 출신, 재산을 불려 조선 최고 갑부로 불림", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Min_Young-hwi.jpg/440px-Min_Young-hwi.jpg" },
+      { name: "윤덕영", type: "pro", desc: "경술국적 중 한 명, 순종 황제의 장인.", hint: "어새를 빼앗아 합병 조약 체결에 관여", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Yun_Dok-yong.jpg/440px-Yun_Dok-yong.jpg" },
+      { name: "임선준", type: "pro", desc: "정미칠적 중 한 명, 대한제국 내부대신.", hint: "일제로부터 자작 작위와 은사금 수령", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Im_Son-jun.jpg/440px-Im_Son-jun.jpg" },
+      { name: "조중응", type: "pro", desc: "정미칠적 및 경술국적, 법부대신.", hint: "고종 강제 퇴위와 한일병합에 적극 가담", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Cho_Chung-ung.jpg/440px-Cho_Chung-ung.jpg" },
+      { name: "이병무", type: "pro", desc: "정미칠적 및 경술국적, 군부대신.", hint: "대한제국 군대 해산에 앞장선 인물", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Yi_Pyong-mu.jpg/440px-Yi_Pyong-mu.jpg" },
+      { name: "고희경", type: "pro", desc: "경술국적, 일제로부터 백작 작위 수령.", hint: "대한제국 시종원 부경 출신", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Ko_Hui-gyong.jpg/440px-Ko_Hui-gyong.jpg" },
+      { name: "최남선", type: "pro", desc: "초기엔 독립선언서를 기초했으나 후기엔 일제 찬양·징병 독려.", hint: "근대 문학·출판계 거물, 말년에 친일 행적", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Choe_Nam-seon.jpg/440px-Choe_Nam-seon.jpg" }
+    ];
+
+    const STORAGE_KEY = 'patriot_winners_list';
+    let pool = [];
+    let currentPerson = null;
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function pickNextPerson() {
+      if (pool.length === 0) {
+        pool = shuffle(people);
+      }
+      currentPerson = pool.pop();
+    }
+
+    function loadNames() {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const ul = document.getElementById('nameList');
+      if (list.length === 0) {
+        ul.innerHTML = '<li style="color:#888; justify-content:center;">아직 등록된 애국자가 없습니다.</li>';
+        return;
+      }
+      ul.innerHTML = list.map(item =>
+        `<li><strong>${item.name}</strong><span style="color:#666; font-size:0.85rem;">${item.person} 정답</span></li>`
+      ).join('');
+    }
+
+    function saveName() {
+      const input = document.getElementById('playerName');
+      const userName = input.value.trim();
+      if (!userName) {
+        alert('이름을 입력해주세요!');
+        return;
+      }
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      list.unshift({ name: userName, person: currentPerson.name });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+
+      input.value = '';
+      document.getElementById('nameInputBox').classList.add('hidden');
+      loadNames();
+    }
+
+    function clearNames() {
+      if (confirm('방명록을 모두 지울까요?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        loadNames();
+      }
+    }
+
+    function startQuiz() {
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function goHome() {
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+    }
+
+    function renderQuestion() {
+      pickNextPerson();
+      document.getElementById('choiceBtns').classList.remove('hidden');
+      document.getElementById('resultBox').style.display = 'none';
+      document.getElementById('nameInputBox').classList.add('hidden');
+      document.getElementById('playerName').value = '';
+
+      const imgBox = document.getElementById('imgBox');
+      imgBox.innerHTML = '';
+
+      const img = document.createElement('img');
+      img.src = currentPerson.img;
+      img.alt = '인물 사진';
+      img.onerror = () => {
+        imgBox.innerHTML = `<div class="fallback"><strong>[사진 로드 실패 - 힌트]</strong><br><br>${currentPerson.hint}</div>`;
+      };
+      imgBox.appendChild(img);
+    }
+
+    function checkAnswer(choice) {
+      const isCorrect = (choice === currentPerson.type);
+      const titleEl = document.getElementById('resultTitle');
+      const nameBox = document.getElementById('nameInputBox');
+
+      if (isCorrect) {
+        titleEl.textContent = '애국자';
+        titleEl.className = 'result-title correct-text';
+        nameBox.classList.remove('hidden');
+      } else {
+        titleEl.textContent = '매국노';
+        titleEl.className = 'result-title wrong-text';
+        nameBox.classList.add('hidden');
+      }
+
+      const label = currentPerson.type === 'indep' ? '독립운동가' : '친일파';
+      document.getElementById('personInfo').innerHTML = `<strong>${currentPerson.name} (${label})</strong><br>${currentPerson.desc}`;
+      document.getElementById('choiceBtns').classList.add('hidden');
+      document.getElementById('resultBox').style.display = 'block';
+    }
+
+    loadNames();
+  </script>
+</body>
+</html>
